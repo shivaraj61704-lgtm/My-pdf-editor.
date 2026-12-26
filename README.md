@@ -1,4 +1,4 @@
- [PRO_PDF_Studio_First_Page_Logo_Adjustment.html](https://github.com/user-attachments/files/36858725/PRO_PDF_Studio_First_Page_Logo_Adjustment.html)
+ [PRO_PDF_Studio_Logo_Fully_Fixed.html](https://github.com/user-attachments/files/36858844/PRO_PDF_Studio_Logo_Fully_Fixed.html)
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO PDF Studio</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
@@ -12,9 +12,12 @@
 <section class="panel"><h3>🏷️ Logo placement</h3>
 <label class="pick light" for="logoFile" style="display:block;text-align:center">Select logo photo</label>
 <input id="logoFile" type="file" accept="image/png,image/jpeg">
-<p class="muted" id="logoInfo">First add the logo to page 1. Move and resize it until it fits inside the page, then copy that exact placement to all pages.</p>
-<button id="addLogoFirst" style="width:100%;margin-top:6px">Add logo to first page</button>
-<button id="applyLogo" class="light" style="width:100%;margin-top:7px">Set same placement on all pages</button>
+<p class="muted" id="logoInfo">1. Select a PNG/JPG. 2. Add it to page 1. 3. Move and resize it. 4. Copy its placement to all pages.</p>
+<div class="grid"><div><label>Logo width % (starting size)</label><input id="logoWidth" type="number" min="3" max="40" value="16"></div>
+<div><label>Margin %</label><input id="logoMargin" type="number" min="0" max="20" value="4"></div></div>
+<button id="addLogoFirst" style="width:100%;margin-top:7px">Add / reset logo on page 1</button>
+<button id="applyLogo" class="light" style="width:100%;margin-top:7px">Copy page 1 placement to all pages</button>
+<p class="muted">The logo keeps its original proportions. Its position and size are fitted within each page, including pages with different dimensions.</p>
 </section>
 <section class="panel"><h3>✍ Text</h3><label>Text</label><textarea id="text" rows="3" placeholder="Enter text"></textarea><div class="grid"><div><label>Font size</label><input id="size" type="number" value="24" min="5" max="160"></div><div><label>Colour</label><input id="color" type="color" value="#17283e"></div></div><div class="grid"><div><label>Font</label><select id="font"><option value="Helvetica">Helvetica</option><option value="TimesRoman">Times</option><option value="Courier">Courier</option></select></div><div><label>Style</label><select id="bold"><option value="no">Normal</option><option value="yes">Bold</option></select></div></div><button id="addText" style="width:100%;margin-top:7px">＋ Add text</button></section>
 <section class="panel"><h3>💧 Advanced watermark</h3><label>Watermark text</label><input id="wmText" value="MR MATHCOOL"><div class="grid"><div><label>Font size</label><input id="wmSize" type="number" value="58"></div><div><label>Opacity %</label><input id="wmOpacity" type="number" value="22" min="1" max="100"></div><div><label>Rotation °</label><input id="wmRotate" type="number" value="-35"></div><div><label>Colour</label><input id="wmColor" type="color" value="#1769e0"></div></div><label>Pattern</label><select id="wmPattern"><option value="single">Single large watermark</option><option value="repeat">Repeated diagonal pattern</option></select><label>Apply to</label><select id="wmScope"><option value="all">All pages</option><option value="current">Current page</option></select><button id="watermark" style="width:100%;margin-top:8px">Apply watermark</button></section>
@@ -27,45 +30,90 @@ $('pdfFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{bytes=n
 async function render(){if(!pdf)return;stage.innerHTML='';for(let n=1;n<=pdf.numPages;n++){let p=await pdf.getPage(n),vp=p.getViewport({scale:zoom}),c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);c.style.width=vp.width+'px';c.style.height=vp.height+'px';let wrap=document.createElement('div');wrap.className='page';wrap.dataset.page=n;wrap.style.width=vp.width+'px';wrap.style.height=vp.height+'px';let ov=document.createElement('div');ov.className='overlay';wrap.append(c,ov);stage.append(wrap);await p.render({canvasContext:ctx,viewport:vp}).promise;draw(n,ov,vp);} $('pageLabel').textContent=`Page ${page} / ${pdf.numPages}`;$('info').textContent=pdf.numPages+' page(s) loaded';$('zoomLabel').textContent=Math.round(zoom*100)+'%';thumbs();}
 function draw(n,layer,vp){layer.innerHTML='';(objects['p'+n]||[]).forEach(o=>{let el=document.createElement('div');el.className='obj'+(selected&&selected.id===o.id&&selected.page===n?' selected':'');Object.assign(el.style,{left:o.x*vp.width+'px',top:o.y*vp.height+'px',width:o.w*vp.width+'px',height:o.h*vp.height+'px'});if(o.type==='image'){let im=document.createElement('img');im.src=o.data;el.append(im);}else{let t=document.createElement('div');t.className='txt';t.textContent=o.text;Object.assign(t.style,{color:o.color,fontSize:o.size*zoom+'px',fontFamily:o.font||'Arial',fontWeight:o.bold?'bold':'normal',opacity:o.opacity??1,transform:`rotate(${o.rotation||0}deg)`});el.append(t);}if(selected&&selected.id===o.id&&selected.page===n){let h=document.createElement('div');h.className='handle';el.append(h);}el.onpointerdown=e=>startDrag(e,o,n,el);layer.append(el);});}
 function startDrag(e,o,n,el){e.preventDefault();e.stopPropagation();selected={id:o.id,page:n};let r=el.closest('.page').getBoundingClientRect();drag={o,n,x:o.x,y:o.y,w:o.w,h:o.h,sx:e.clientX,sy:e.clientY,pw:r.width,ph:r.height,resize:e.target.classList.contains('handle'),moved:false,before:JSON.stringify(objects)};draw(n,el.closest('.overlay'),{width:el.closest('.page').clientWidth,height:el.closest('.page').clientHeight});}
-document.addEventListener('pointermove',e=>{if(!drag)return;let d=drag,dx=(e.clientX-d.sx)/d.pw,dy=(e.clientY-d.sy)/d.ph;if(Math.abs(dx)+Math.abs(dy)>.001)d.moved=true;if(d.resize){d.o.w=Math.max(.02,Math.min(1-d.o.x,d.w+dx));d.o.h=Math.max(.02,Math.min(1-d.o.y,d.h+dy));}else{d.o.x=Math.max(0,Math.min(1-d.o.w,d.x+dx));d.o.y=Math.max(0,Math.min(1-d.o.h,d.y+dy));}let p=document.querySelector(`.page[data-page="${d.n}"]`);if(p)draw(d.n,p.querySelector('.overlay'),{width:p.clientWidth,height:p.clientHeight});});document.addEventListener('pointerup',()=>{if(drag){if(drag.moved){undoStack.push(drag.before);if(undoStack.length>50)undoStack.shift();redoStack=[];say('Object moved/resized.');}drag=null;}});
+document.addEventListener('pointermove',e=>{if(!drag)return;let d=drag,dx=(e.clientX-d.sx)/d.pw,dy=(e.clientY-d.sy)/d.ph;if(Math.abs(dx)+Math.abs(dy)>.001)d.moved=true;if(d.resize){
+ if(d.o.isLogo&&d.o.imageAspect){
+  const pageAspect=d.pw/d.ph;
+  let nw=Math.max(.02,Math.min(1-d.o.x,d.w+dx));
+  let nh=nw*pageAspect/d.o.imageAspect;
+  if(nh>1-d.o.y){nh=1-d.o.y;nw=nh*d.o.imageAspect*pageAspect;}
+  d.o.w=nw;d.o.h=Math.max(.02,nh);
+ }else{
+  d.o.w=Math.max(.02,Math.min(1-d.o.x,d.w+dx));
+  d.o.h=Math.max(.02,Math.min(1-d.o.y,d.h+dy));
+ }
+}else{d.o.x=Math.max(0,Math.min(1-d.o.w,d.x+dx));d.o.y=Math.max(0,Math.min(1-d.o.h,d.y+dy));}let p=document.querySelector(`.page[data-page="${d.n}"]`);if(p)draw(d.n,p.querySelector('.overlay'),{width:p.clientWidth,height:p.clientHeight});});document.addEventListener('pointerup',()=>{if(drag){if(drag.moved){undoStack.push(drag.before);if(undoStack.length>50)undoStack.shift();redoStack=[];say('Object moved/resized.');}drag=null;}});
 function add(o){if(!pdf)return alert('Open a PDF first.');snap();let v={id:uid(),x:.25,y:.25,w:.35,h:.15,...o};list().push(v);selected={id:v.id,page};render();}
 $('image').onchange=async e=>{let f=e.target.files[0];if(!f)return;if(!['image/png','image/jpeg'].includes(f.type)){alert('Use PNG or JPG images.');return;}let data=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)}),im=new Image();im.onload=()=>{let w=.38;add({type:'image',data,w,h:Math.min(.65,w*im.height/im.width)});say('Image added. Drag to move and use the corner handle to resize.');};im.src=data;e.target.value='';};
-let logoData=null;
+let logoData=null,logoImageAspect=1;
 $('logoFile').onchange=async e=>{
- let f=e.target.files[0];if(!f)return;
+ const f=e.target.files[0];if(!f)return;
  if(!['image/png','image/jpeg'].includes(f.type)){alert('Use PNG or JPG images.');e.target.value='';return;}
- logoData=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
- $('logoInfo').textContent='Selected: '+f.name+'. Add it to page 1, then adjust its position and size directly on the page.';
- say('Logo photo selected.');
+ try{
+  logoData=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+  const im=new Image();
+  im.onload=()=>{logoImageAspect=im.width/im.height;$('logoInfo').textContent='Selected: '+f.name+'. Add it to page 1, then position and resize it.';say('Logo photo selected.');};
+  im.onerror=()=>{logoData=null;alert('This image could not be loaded. Try another PNG or JPG.');};
+  im.src=logoData;
+ }catch(err){console.error(err);alert('Could not read the selected image.');}
+ e.target.value='';
 };
-$('addLogoFirst').onclick=()=>{
+async function logoBoxForPage(n,source){
+ const pg=await pdf.getPage(n),vp=pg.getViewport({scale:1});
+ const pageAspect=vp.width/vp.height;
+ const w=Math.min(source.w,.95);
+ const h=w*pageAspect/logoImageAspect;
+ const margin=0.005;
+ return {x:Math.max(0,Math.min(1-w,source.x)),y:Math.max(0,Math.min(1-h,source.y)),w,h};
+}
+$('addLogoFirst').onclick=async()=>{
  if(!pdf)return alert('Open a PDF first.');
  if(!logoData)return alert('Select a logo photo first.');
- page=1;
- const im=new Image();
- im.onload=()=>{
-  const w=.16,h=Math.min(.25,w*im.height/im.width);
-  add({type:'image',data:logoData,w,h,isLogo:true,x:Math.max(0,1-.04-w),y:.04});
-  $('logoInfo').textContent='Logo added to page 1. Drag it to position it and drag its blue corner to resize. When satisfied, click “Set same placement on all pages”.';
-  say('Logo added to page 1. Adjust it inside the page.');
- };
- im.src=logoData;
+ try{
+  page=1;
+  const pg=await pdf.getPage(1),vp=pg.getViewport({scale:1});
+  const pageAspect=vp.width/vp.height;
+  let w=Math.min(.4,Math.max(.03,(+$('logoWidth').value||16)/100));
+  const margin=Math.max(0,Math.min(.2,(+$('logoMargin').value||0)/100));
+  w=Math.min(w,(1-2*margin)*logoImageAspect/pageAspect);
+  const h=w*pageAspect/logoImageAspect;
+  const x=Math.max(0,Math.min(1-w,1-margin-w));
+  const y=Math.max(0,Math.min(1-h,margin));
+  snap();
+  const arr=objects['p1']||(objects['p1']=[]);
+  // Replace only the logo created by this tool; leave ordinary inserted images untouched.
+  const kept=arr.filter(o=>!o.isLogo);
+  const item={id:uid(),type:'image',data:logoData,x,y,w,h,isLogo:true,imageAspect:logoImageAspect};
+  kept.push(item);objects['p1']=kept;
+  selected={id:item.id,page:1};
+  await render();
+  $('logoInfo').textContent='Logo is on page 1. Drag it to move; drag its blue corner to resize. The logo keeps its proportions and stays inside the page. Then click “Copy page 1 placement to all pages”.';
+  say('Logo added to page 1. Adjust it before copying to all pages.');
+ }catch(err){console.error(err);alert('Could not add the logo to page 1.');}
 };
 $('applyLogo').onclick=async()=>{
  if(!pdf)return alert('Open a PDF first.');
- const first=(objects['p1']||[]).filter(o=>o.isLogo);
- if(!first.length)return alert('Add a logo to page 1 first.');
- const source=first[first.length-1];
- snap();
- for(let n=2;n<=pdf.numPages;n++){
-  const arr=objects['p'+n]||(objects['p'+n]=[]);
-  // Replace previously applied logo objects while preserving all other page content.
-  objects['p'+n]=arr.filter(o=>!o.isLogo);
-  objects['p'+n].push({...source,id:uid(),x:source.x,y:source.y,w:source.w,h:source.h});
- }
- selected=null;
- await render();
- say('The page 1 logo placement has been copied to all '+pdf.numPages+' pages.');
+ const candidates=(objects['p1']||[]).filter(o=>o.isLogo);
+ if(!candidates.length)return alert('Add a logo to page 1 first.');
+ const source=candidates[candidates.length-1];
+ try{
+  snap();
+  // Keep the selected logo's physical aspect ratio and relative placement on every page.
+  for(let n=2;n<=pdf.numPages;n++){
+   const pg=await pdf.getPage(n),vp=pg.getViewport({scale:1});
+   const pageAspect=vp.width/vp.height;
+   const aspect=source.imageAspect||logoImageAspect;
+   const w=Math.min(source.w,.95,(.99*aspect)/pageAspect);
+   const h=w*pageAspect/aspect;
+   const x=Math.max(0,Math.min(1-w,source.x));
+   const y=Math.max(0,Math.min(1-h,source.y));
+   const arr=objects['p'+n]||(objects['p'+n]=[]);
+   objects['p'+n]=arr.filter(o=>!o.isLogo);
+   objects['p'+n].push({...source,id:uid(),x,y,w,h,imageAspect:source.imageAspect||logoImageAspect});
+  }
+  selected=null;
+  await render();
+  say('Page 1 logo placement copied to all '+pdf.numPages+' pages. Logos are fitted inside each page.');
+ }catch(err){console.error(err);say('Could not apply the logo to every page.');alert('Could not apply the logo to every page.');}
 };
 $('addText').onclick=()=>{let text=$('text').value.trim();if(!text)return alert('Enter text.');add({type:'text',text,size:Math.max(5,+$('size').value||24),color:$('color').value,font:$('font').value,bold:$('bold').value==='yes',w:.55,h:.15});};
 $('watermark').onclick=()=>{if(!pdf)return alert('Open a PDF first.');let text=$('wmText').value.trim();if(!text)return alert('Enter watermark text.');snap();let pages=$('wmScope').value==='all'?Array.from({length:pdf.numPages},(_,i)=>i+1):[page],size=Math.max(8,+$('wmSize').value||58),opacity=Math.max(.01,Math.min(1,(+$('wmOpacity').value||22)/100)),rotation=+$('wmRotate').value||-35,color=$('wmColor').value;pages.forEach(n=>{let a=objects['p'+n]||(objects['p'+n]=[]),positions=$('wmPattern').value==='repeat'?Array.from({length:8},(_,i)=>({x:.04+(i%2)*.49,y:.04+Math.floor(i/2)*.24,w:.46,h:.12})):[{x:.12,y:.42,w:.76,h:.16}];positions.forEach(pos=>a.push({id:uid(),type:'text',text,size,color,opacity,rotation,bold:true,isWatermark:true,...pos}));});render();say('Watermark applied to '+pages.length+' page(s).');};
