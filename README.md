@@ -1,4 +1,4 @@
- [Uploading PRO_PDF_Studio_Memory_Fix_and_PDF_Naming.html…]()
+ [Uploading PRO_PDF_Studio_Low_Memory_V3.html…]()
  [Uploading PRO_PDF_Studio_Text_All_Pages.html…]()
  [PRO_PDF_Studio_Logo_Fully_Fixed.html](https://github.com/user-attachments/files/36858844/PRO_PDF_Studio_Logo_Fully_Fixed.html)
 <!doctype html>
@@ -7,7 +7,7 @@
 <style>
 :root{--b:#1769e0;--n:#102744;--bg:#f2f5fa;--line:#dce4ee}*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px Arial;color:#17283e}header{background:linear-gradient(110deg,#102744,#1769e0);color:white;padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.brand{font-weight:800;font-size:19px}.brand small{display:block;font-size:11px;font-weight:400;margin-top:4px}button,.pick{border:0;border-radius:7px;padding:9px 12px;background:var(--b);color:white;font-weight:700;font-size:12px;cursor:pointer}button.light,.pick.light{background:#e8eef7;color:#203b5c}button.red{background:#d64759}button:disabled{opacity:.4}input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:7px;font:13px Arial;background:white}input[type=color]{height:35px;padding:3px}input[type=file]{display:none}label{display:block;font-size:11px;font-weight:bold;color:#52647b;margin:8px 0 4px}.app{display:grid;grid-template-columns:270px 1fr;min-height:calc(100vh - 60px)}aside{background:white;border-right:1px solid var(--line);padding:13px;max-height:calc(100vh - 60px);overflow:auto}.panel{border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:13px}.panel h3{font-size:13px;color:#18385e;margin:3px 0 9px}.row{display:flex;gap:6px}.row>*{flex:1;min-width:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}main{padding:12px;min-width:0;overflow:auto}.toolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:9px;background:white;border:1px solid var(--line);border-radius:9px;margin-bottom:12px}.spacer{flex:1}.muted{font-size:11px;color:#65758b;line-height:1.45}#stage{display:flex;flex-direction:column;align-items:center;gap:20px;padding:10px;min-height:70vh}.page{position:relative;background:white;box-shadow:0 5px 24px #142b471c;line-height:0;max-width:100%}.page canvas{display:block;max-width:100%;height:auto}.overlay{position:absolute;inset:0;overflow:hidden;line-height:normal}.obj{position:absolute;border:1px solid transparent;cursor:move;user-select:none;touch-action:none}.obj.selected{border:1px dashed #1769e0}.obj img{width:100%;height:100%;object-fit:fill;display:block;pointer-events:none}.txt{width:100%;height:100%;white-space:pre-wrap;overflow:hidden;line-height:1.15;pointer-events:none}.handle{position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;border-radius:50%;background:#1769e0;border:2px solid white;cursor:nwse-resize}.empty{max-width:620px;margin:55px auto;background:white;border:2px dashed #b9c9dc;border-radius:14px;padding:45px 20px;text-align:center;color:#64758c;line-height:1.5}.thumbs{display:flex;gap:5px;overflow:auto;margin-top:8px}.thumb{padding:7px 10px;border:1px solid var(--line);border-radius:6px;cursor:pointer;font-size:11px;white-space:nowrap}.thumb.active{border:2px solid var(--b);background:#edf4ff}#status{font-size:11px;color:#65758b;padding:8px}@media(max-width:850px){.app{grid-template-columns:1fr}aside{max-height:none;border-right:0;border-bottom:1px solid var(--line)}main{padding:8px}}
 </style></head><body>
-<header><div class="brand">✦ PRO PDF STUDIO<small>Professional browser-based PDF editor</small></div><label class="pick" for="pdfFile" style="margin:0">Open PDF</label><input id="pdfFile" type="file" accept="application/pdf"></header>
+<header><div class="brand">✦ PRO PDF STUDIO<small>Professional browser-based PDF editor · optimized image history</small></div><label class="pick" for="pdfFile" style="margin:0">Open PDF</label><input id="pdfFile" type="file" accept="application/pdf"></header>
 <div class="app"><aside>
 <section class="panel"><h3>📄 Pages</h3><div class="row"><button class="light" id="addPage">＋ Blank</button><button class="light" id="duplicate">Duplicate</button></div><div class="row" style="margin-top:6px"><button class="light" id="up">Move up</button><button class="light" id="down">Move down</button><button class="red" id="remove">Delete</button></div><div class="thumbs" id="thumbs"></div><p class="muted" id="info">Open a PDF to begin.</p><label class="pick light" for="merge" style="display:block;text-align:center">Merge another PDF</label><input id="merge" type="file" accept="application/pdf"></section>
 <section class="panel"><h3>🖼 Images / signature</h3><label class="pick light" for="image" style="display:block;text-align:center">Insert image</label><input id="image" type="file" accept="image/png,image/jpeg"><p class="muted">Drag an object to move it. Drag its blue corner to resize.</p></section>
@@ -35,34 +35,88 @@
 <section class="panel"><h3>📊 PowerPoint creator</h3><p class="muted">Create a new editable PPTX presentation. This creates slides from your entries; it does not import and edit every object in an existing PPTX.</p><label>Slide title</label><input id="pptTitle" value="My presentation"><label>Slide body</label><textarea id="pptBody" rows="3" placeholder="Slide text"></textarea><button id="pptAdd" class="light" style="width:100%;margin-top:6px">＋ Add slide</button><button id="pptDownload" style="width:100%;margin-top:6px">Download PPTX</button><p class="muted" id="pptInfo">0 slides</p></section><section class="panel"><h3>↶ History</h3><div class="row"><button class="light" id="undo">Undo</button><button class="light" id="redo">Redo</button></div></section>
 </aside><main><div class="toolbar"><button class="light" id="prev">← Prev</button><span id="pageLabel" class="muted">Page 0 / 0</span><button class="light" id="next">Next →</button><button class="light" id="zoomOut">−</button><span id="zoomLabel" class="muted">100%</span><button class="light" id="zoomIn">＋</button><span class="spacer"></span><button id="download">⬇ Download edited PDF</button></div><div id="stage"><div class="empty"><h2>Welcome to PRO PDF STUDIO</h2><p>Open a PDF to add text, images, signatures and watermarks, manage pages, then download your edited document. Only the selected page is rendered at a time to reduce memory use.</p><label class="pick" for="pdfFile" style="display:inline-block">Choose PDF</label></div></div><div id="status">Ready. Files are processed in your browser.</div></main></div>
 <script>
-pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const {PDFDocument,StandardFonts,rgb,degrees}=PDFLib;let bytes=null,pdf=null,page=1,zoom=1,objects={},selected=null,drag=null,undoStack=[],redoStack=[];const $=id=>document.getElementById(id),stage=$('stage');function say(s){$('status').textContent=s}function list(){return objects['p'+page]||(objects['p'+page]=[])}function snap(){undoStack.push(JSON.stringify(objects));if(undoStack.length>50)undoStack.shift();redoStack=[]}function restore(v){objects=JSON.parse(v);selected=null;render()}function uid(){return Math.random().toString(36).slice(2)+Date.now().toString(36)}function rgbHex(h){return rgb(parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255)}function active(){return selected?(objects['p'+selected.page]||[]).find(o=>o.id===selected.id):null}
-$('pdfFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{bytes=new Uint8Array(await f.arrayBuffer());pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;page=1;objects={};selected=null;undoStack=[];redoStack=[];await render();say('PDF opened. Your original file remains unchanged.');}catch(err){console.error(err);say('Could not open PDF. It may be damaged or password protected.')}};
+pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';const {PDFDocument,StandardFonts,rgb,degrees}=PDFLib;let bytes=null,pdf=null,page=1,zoom=1,objects={},selected=null,drag=null,undoStack=[],redoStack=[],sourceFile=null,pdfBlobUrl=null,previewCanvas=null;const $=id=>document.getElementById(id),stage=$('stage');function say(s){$('status').textContent=s}function list(){return objects['p'+page]||(objects['p'+page]=[])}function cloneObjects(src=objects){
+ const copy={};
+ for(const [key,items] of Object.entries(src)) copy[key]=(items||[]).map(o=>({...o}));
+ return copy;
+}
+function snap(){
+ // Snapshot only small object metadata; image data URLs are shared immutable strings.
+ undoStack.push(cloneObjects());
+ if(undoStack.length>20)undoStack.shift();
+ redoStack=[];
+}
+function restore(snapshot){objects=cloneObjects(snapshot);selected=null;render()}function uid(){return Math.random().toString(36).slice(2)+Date.now().toString(36)}function rgbHex(h){return rgb(parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255)}function active(){return selected?(objects['p'+selected.page]||[]).find(o=>o.id===selected.id):null}
+async function openPdfBlob(blob){
+ if(pdf){try{await pdf.destroy();}catch(_){} pdf=null;}
+ if(pdfBlobUrl){URL.revokeObjectURL(pdfBlobUrl);pdfBlobUrl=null;}
+ pdfBlobUrl=URL.createObjectURL(blob);
+ const task=pdfjsLib.getDocument({
+  url:pdfBlobUrl,
+  disableAutoFetch:true,
+  disableStream:true,
+  disableRange:true,
+  maxImageSize:12000000,
+  isEvalSupported:false,
+  useSystemFonts:true
+ });
+ pdf=await task.promise;
+}
+async function ensureBytes(){
+ if(bytes)return bytes;
+ if(!sourceFile)throw new Error('The original PDF data is unavailable. Please reopen the PDF.');
+ bytes=new Uint8Array(await sourceFile.arrayBuffer());
+ return bytes;
+}
+$('pdfFile').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{
+  say('Opening PDF in low-memory mode…');
+  bytes=null;sourceFile=f;objects={};selected=null;undoStack=[];redoStack=[];page=1;zoom=1;
+  await openPdfBlob(f);
+  await render();
+  say('PDF opened in low-memory mode. Original file remains unchanged.');
+ }catch(err){
+  console.error(err);say('Could not open PDF. It may be damaged, password protected, or too large for this browser.');
+  alert('Could not open this PDF. Try a smaller or compressed copy, or use a desktop PDF editor for very large files.');
+ }
+ e.target.value='';
+};
 async function render(){
  if(!pdf)return;
+ // Release the previous preview canvas before allocating another one.
+ if(previewCanvas){previewCanvas.width=1;previewCanvas.height=1;previewCanvas=null;}
  stage.innerHTML='';
- // Render only the active page. Rendering every page canvas at once can exhaust browser memory on large PDFs.
- const p=await pdf.getPage(page);
- const displayVp=p.getViewport({scale:zoom});
- const baseVp=p.getViewport({scale:1});
- const maxSide=1800, maxPixels=4200000;
- const safeScale=Math.min(zoom,maxSide/baseVp.width,maxSide/baseVp.height,Math.sqrt(maxPixels/(baseVp.width*baseVp.height)));
- const renderVp=p.getViewport({scale:Math.max(.1,safeScale)});
- const c=document.createElement('canvas'),ctx=c.getContext('2d',{alpha:false});
- c.width=Math.ceil(renderVp.width);c.height=Math.ceil(renderVp.height);
- c.style.width=displayVp.width+'px';c.style.height=displayVp.height+'px';
- const wrap=document.createElement('div');wrap.className='page';wrap.dataset.page=page;
- wrap.style.width=displayVp.width+'px';wrap.style.height=displayVp.height+'px';
- const ov=document.createElement('div');ov.className='overlay';
- wrap.append(c,ov);stage.append(wrap);
- await p.render({canvasContext:ctx,viewport:renderVp}).promise;
- draw(page,ov,displayVp);
- $('pageLabel').textContent=`Page ${page} / ${pdf.numPages}`;
- $('info').textContent=pdf.numPages+' page(s) loaded — active page rendered to reduce memory use';
- $('zoomLabel').textContent=Math.round(zoom*100)+'%';
- thumbs();
+ let p=null;
+ try{
+  p=await pdf.getPage(page);
+  const displayVp=p.getViewport({scale:zoom});
+  const baseVp=p.getViewport({scale:1});
+  // Keep preview memory bounded even for oversized/scanned pages.
+  const maxSide=1200,maxPixels=1800000;
+  const safeScale=Math.min(zoom,maxSide/baseVp.width,maxSide/baseVp.height,Math.sqrt(maxPixels/(baseVp.width*baseVp.height)));
+  const renderVp=p.getViewport({scale:Math.max(.08,safeScale)});
+  const c=document.createElement('canvas'),ctx=c.getContext('2d',{alpha:false});
+  c.width=Math.max(1,Math.ceil(renderVp.width));c.height=Math.max(1,Math.ceil(renderVp.height));
+  c.style.width=displayVp.width+'px';c.style.height=displayVp.height+'px';previewCanvas=c;
+  const wrap=document.createElement('div');wrap.className='page';wrap.dataset.page=page;
+  wrap.style.width=displayVp.width+'px';wrap.style.height=displayVp.height+'px';
+  const ov=document.createElement('div');ov.className='overlay';
+  wrap.append(c,ov);stage.append(wrap);
+  const task=p.render({canvasContext:ctx,viewport:renderVp});
+  await task.promise;
+  draw(page,ov,displayVp);
+  $('pageLabel').textContent=`Page ${page} / ${pdf.numPages}`;
+  $('info').textContent=pdf.numPages+' page(s) loaded — low-memory single-page preview';
+  $('zoomLabel').textContent=Math.round(zoom*100)+'%';
+  thumbs();
+ }finally{
+  if(p){try{p.cleanup();}catch(_){}}
+  if(pdf){try{pdf.cleanup();}catch(_){}}
+ }
 }
 function draw(n,layer,vp){layer.innerHTML='';(objects['p'+n]||[]).forEach(o=>{let el=document.createElement('div');el.className='obj'+(selected&&selected.id===o.id&&selected.page===n?' selected':'');Object.assign(el.style,{left:o.x*vp.width+'px',top:o.y*vp.height+'px',width:o.w*vp.width+'px',height:o.h*vp.height+'px'});if(o.type==='image'){let im=document.createElement('img');im.src=o.data;el.append(im);}else{let t=document.createElement('div');t.className='txt';t.textContent=o.text;Object.assign(t.style,{color:o.color,fontSize:o.size*zoom+'px',fontFamily:o.font||'Arial',fontWeight:o.bold?'bold':'normal',opacity:o.opacity??1,transform:`rotate(${o.rotation||0}deg)`,background:o.bgEnabled?(o.bgColor||'#fff2a8'):'transparent',padding:o.bgEnabled?'3px':'0',boxSizing:'border-box'});el.append(t);}if(selected&&selected.id===o.id&&selected.page===n){let h=document.createElement('div');h.className='handle';el.append(h);}el.onpointerdown=e=>startDrag(e,o,n,el);layer.append(el);});}
-function startDrag(e,o,n,el){e.preventDefault();e.stopPropagation();selected={id:o.id,page:n};let r=el.closest('.page').getBoundingClientRect();drag={o,n,x:o.x,y:o.y,w:o.w,h:o.h,sx:e.clientX,sy:e.clientY,pw:r.width,ph:r.height,resize:e.target.classList.contains('handle'),moved:false,before:JSON.stringify(objects)};draw(n,el.closest('.overlay'),{width:el.closest('.page').clientWidth,height:el.closest('.page').clientHeight});}
+function startDrag(e,o,n,el){e.preventDefault();e.stopPropagation();selected={id:o.id,page:n};let r=el.closest('.page').getBoundingClientRect();drag={o,n,x:o.x,y:o.y,w:o.w,h:o.h,sx:e.clientX,sy:e.clientY,pw:r.width,ph:r.height,resize:e.target.classList.contains('handle'),moved:false,before:cloneObjects()};draw(n,el.closest('.overlay'),{width:el.closest('.page').clientWidth,height:el.closest('.page').clientHeight});}
 document.addEventListener('pointermove',e=>{if(!drag)return;let d=drag,dx=(e.clientX-d.sx)/d.pw,dy=(e.clientY-d.sy)/d.ph;if(Math.abs(dx)+Math.abs(dy)>.001)d.moved=true;if(d.resize){
  if(d.o.isLogo&&d.o.imageAspect){
   const pageAspect=d.pw/d.ph;
@@ -82,11 +136,29 @@ $('logoFile').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  if(!['image/png','image/jpeg'].includes(f.type)){alert('Use PNG or JPG images.');e.target.value='';return;}
  try{
-  logoData=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+  const originalData=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
   const im=new Image();
-  im.onload=()=>{logoImageAspect=im.width/im.height;$('logoInfo').textContent='Selected: '+f.name+'. Add it to page 1, then position and resize it.';say('Logo photo selected.');};
+  im.onload=async()=>{
+   try{
+    logoImageAspect=im.width/im.height;
+    const scale=Math.min(1,1400/Math.max(im.width,im.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(im.width*scale));canvas.height=Math.max(1,Math.round(im.height*scale));
+    const ctx=canvas.getContext('2d');
+    if(!ctx)throw new Error('Canvas unavailable');
+    ctx.drawImage(im,0,0,canvas.width,canvas.height);
+    const mime=f.type==='image/png'?'image/png':'image/jpeg';
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,mime==='image/jpeg'?.86:undefined));
+    if(!blob)throw new Error('Could not optimize logo');
+    logoData=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)});
+    canvas.width=1;canvas.height=1;
+    $('logoInfo').textContent='Selected and optimized: '+f.name+'. Add it to page 1, then position and resize it.';
+    say('Logo optimized and selected.');
+   }catch(err){console.error(err);logoData=originalData;$('logoInfo').textContent='Selected: '+f.name+' (original size).';say('Logo selected; optimization unavailable.');}
+   im.src='';
+  };
   im.onerror=()=>{logoData=null;alert('This image could not be loaded. Try another PNG or JPG.');};
-  im.src=logoData;
+  im.src=originalData;
  }catch(err){console.error(err);alert('Could not read the selected image.');}
  e.target.value='';
 };
@@ -185,14 +257,59 @@ $('applyTextAll').onclick=async()=>{
 };
 $('watermark').onclick=()=>{if(!pdf)return alert('Open a PDF first.');let text=$('wmText').value.trim();if(!text)return alert('Enter watermark text.');snap();let pages=$('wmScope').value==='all'?Array.from({length:pdf.numPages},(_,i)=>i+1):[page],size=Math.max(8,+$('wmSize').value||58),opacity=Math.max(.01,Math.min(1,(+$('wmOpacity').value||22)/100)),rotation=+$('wmRotate').value||-35,color=$('wmColor').value;pages.forEach(n=>{let a=objects['p'+n]||(objects['p'+n]=[]),positions=$('wmPattern').value==='repeat'?Array.from({length:8},(_,i)=>({x:.04+(i%2)*.49,y:.04+Math.floor(i/2)*.24,w:.46,h:.12})):[{x:.12,y:.42,w:.76,h:.16}];positions.forEach(pos=>a.push({id:uid(),type:'text',text,size,color,opacity,rotation,bold:true,isWatermark:true,...pos}));});render();say('Watermark applied to '+pages.length+' page(s).');};
 $('deleteObj').onclick=()=>{if(!selected)return alert('Select an object first.');snap();objects['p'+selected.page]=(objects['p'+selected.page]||[]).filter(o=>o.id!==selected.id);selected=null;render();};$('applySize').onclick=()=>{let o=active();if(!o)return alert('Select an object.');snap();o.w=Math.max(.01,Math.min(1-o.x,(+$('objW').value||35)/100));o.h=Math.max(.01,Math.min(1-o.y,(+$('objH').value||15)/100));render();};function layer(d){if(!selected)return;let a=objects['p'+selected.page],i=a.findIndex(o=>o.id===selected.id),j=i+d;if(j<0||j>=a.length)return;snap();[a[i],a[j]]=[a[j],a[i]];render();}$('front').onclick=()=>layer(1);$('back').onclick=()=>layer(-1);
-document.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&selected&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))$('deleteObj').click();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z')$('undo').click();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y')$('redo').click();});$('undo').onclick=()=>{if(!undoStack.length)return;redoStack.push(JSON.stringify(objects));restore(undoStack.pop());say('Undo.');};$('redo').onclick=()=>{if(!redoStack.length)return;undoStack.push(JSON.stringify(objects));restore(redoStack.pop());say('Redo.');};
-$('prev').onclick=()=>{if(pdf&&page>1){page--;render();}};$('next').onclick=()=>{if(pdf&&page<pdf.numPages){page++;render();}};$('zoomIn').onclick=()=>{if(pdf){zoom=Math.min(2.5,zoom+.1);render();}};$('zoomOut').onclick=()=>{if(pdf){zoom=Math.max(.4,zoom-.1);render();}};function thumbs(){$('thumbs').innerHTML='';for(let n=1;n<=pdf.numPages;n++){let b=document.createElement('div');b.className='thumb'+(n===page?' active':'');b.textContent='Page '+n;b.onclick=()=>{page=n;render();};$('thumbs').append(b);}}
-async function changeDoc(fn){if(!pdf)return;let d=await PDFDocument.load(bytes);await fn(d);bytes=await d.save();pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;selected=null;page=Math.min(page,pdf.numPages);await render();}
-$('addPage').onclick=()=>changeDoc(d=>{d.addPage([595.28,841.89]);});$('duplicate').onclick=async()=>{if(!pdf)return;let old=JSON.parse(JSON.stringify(objects)),copy=JSON.parse(JSON.stringify(objects['p'+page]||[]));await changeDoc(async d=>{let [p]=await d.copyPages(d,[page-1]);d.insertPage(page,p);});let next={};for(let i=1;i<=pdf.numPages;i++){if(i<=page)next['p'+i]=old['p'+i]||[];else next['p'+i]=old['p'+(i-1)]||[];}next['p'+(page+1)]=copy;objects=next;page=page+1;await render();};$('remove').onclick=async()=>{if(!pdf||pdf.numPages<=1)return alert('A PDF must contain at least one page.');let old=JSON.parse(JSON.stringify(objects));await changeDoc(d=>d.removePage(page-1));let next={};for(let i=1;i<=pdf.numPages;i++){if(i<page)next['p'+i]=old['p'+i]||[];else next['p'+i]=old['p'+(i+1)]||[];}objects=next;await render();};async function swap(dir){if(!pdf)return;let target=page-1+dir;if(target<0||target>=pdf.numPages)return;let d=await PDFDocument.load(bytes),pages=d.getPages(),a=pages[page-1],b=pages[target];/* PDF-lib has no direct page reorder API; copy pages into a new document in the desired order. */let out=await PDFDocument.create(),order=pages.map((_,i)=>i);[order[page-1],order[target]]=[order[target],order[page-1]];let cp=await out.copyPages(d,order);cp.forEach(p=>out.addPage(p));bytes=await out.save();pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;let oa=objects['p'+page]||[],ob=objects['p'+(target+1)]||[];objects['p'+page]=ob;objects['p'+(target+1)]=oa;page=target+1;await render();} $('up').onclick=()=>swap(-1);$('down').onclick=()=>swap(1);
-$('merge').onchange=async e=>{let f=e.target.files[0];if(!f||!pdf)return alert('Open the main PDF first.');try{let extra=await PDFDocument.load(await f.arrayBuffer()),d=await PDFDocument.load(bytes),cp=await d.copyPages(extra,extra.getPageIndices());cp.forEach(p=>d.addPage(p));bytes=await d.save();pdf=await pdfjsLib.getDocument({data:bytes.slice()}).promise;await render();say('PDFs merged.');}catch(err){console.error(err);alert('Merge failed.');}e.target.value='';};
+document.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&selected&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))$('deleteObj').click();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z')$('undo').click();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y')$('redo').click();});$('undo').onclick=()=>{if(!undoStack.length)return;redoStack.push(cloneObjects());restore(undoStack.pop());say('Undo.');};$('redo').onclick=()=>{if(!redoStack.length)return;undoStack.push(cloneObjects());restore(redoStack.pop());say('Redo.');};
+$('prev').onclick=()=>{if(pdf&&page>1){page--;render();}};$('next').onclick=()=>{if(pdf&&page<pdf.numPages){page++;render();}};$('zoomIn').onclick=()=>{if(pdf){zoom=Math.min(1.5,zoom+.1);render();}};$('zoomOut').onclick=()=>{if(pdf){zoom=Math.max(.4,zoom-.1);render();}};function thumbs(){
+ $('thumbs').innerHTML='';
+ if(!pdf)return;
+ const first=Math.max(1,page-5),last=Math.min(pdf.numPages,page+5);
+ if(first>1){let s=document.createElement('span');s.className='thumb';s.textContent='…';$('thumbs').append(s);}
+ for(let n=first;n<=last;n++){
+  let b=document.createElement('div');b.className='thumb'+(n===page?' active':'');
+  b.textContent='Page '+n;b.onclick=()=>{page=n;render();};$('thumbs').append(b);
+ }
+ if(last<pdf.numPages){let s=document.createElement('span');s.className='thumb';s.textContent='…';$('thumbs').append(s);}
+}
+async function changeDoc(fn){
+ if(!pdf)return;
+ try{
+  say('Updating PDF…');
+  const src=await ensureBytes();
+  let d=await PDFDocument.load(src);
+  await fn(d);
+  bytes=await d.save();sourceFile=null;
+  await openPdfBlob(new Blob([bytes],{type:'application/pdf'}));
+  selected=null;page=Math.min(page,pdf.numPages);await render();
+ }catch(err){console.error(err);say('PDF update failed. The file may be too large for available memory.');alert('Could not update this PDF. Try a smaller/compressed file.');}
+}
+$('addPage').onclick=()=>changeDoc(d=>{d.addPage([595.28,841.89]);});$('duplicate').onclick=async()=>{if(!pdf)return;let old=cloneObjects(),copy=(objects['p'+page]||[]).map(o=>({...o}));await changeDoc(async d=>{let [p]=await d.copyPages(d,[page-1]);d.insertPage(page,p);});let next={};for(let i=1;i<=pdf.numPages;i++){if(i<=page)next['p'+i]=old['p'+i]||[];else next['p'+i]=old['p'+(i-1)]||[];}next['p'+(page+1)]=copy;objects=next;page=page+1;await render();};$('remove').onclick=async()=>{if(!pdf||pdf.numPages<=1)return alert('A PDF must contain at least one page.');let old=cloneObjects();await changeDoc(d=>d.removePage(page-1));let next={};for(let i=1;i<=pdf.numPages;i++){if(i<page)next['p'+i]=old['p'+i]||[];else next['p'+i]=old['p'+(i+1)]||[];}objects=next;await render();};async function swap(dir){
+ if(!pdf)return;let target=page-1+dir;if(target<0||target>=pdf.numPages)return;
+ try{
+  const src=await ensureBytes();let d=await PDFDocument.load(src),pages=d.getPages();
+  let out=await PDFDocument.create(),order=pages.map((_,i)=>i);
+  [order[page-1],order[target]]=[order[target],order[page-1]];
+  let cp=await out.copyPages(d,order);cp.forEach(p=>out.addPage(p));
+  bytes=await out.save();sourceFile=null;
+  await openPdfBlob(new Blob([bytes],{type:'application/pdf'}));
+  let oa=objects['p'+page]||[],ob=objects['p'+(target+1)]||[];
+  objects['p'+page]=ob;objects['p'+(target+1)]=oa;page=target+1;await render();
+ }catch(err){console.error(err);alert('Could not reorder pages. This PDF may be too large for available memory.');}
+} $('up').onclick=()=>swap(-1);$('down').onclick=()=>swap(1);
+$('merge').onchange=async e=>{
+ let f=e.target.files[0];if(!f||!pdf)return alert('Open the main PDF first.');
+ try{
+  say('Merging PDFs…');
+  const src=await ensureBytes();
+  let extra=await PDFDocument.load(await f.arrayBuffer()),d=await PDFDocument.load(src);
+  let cp=await d.copyPages(extra,extra.getPageIndices());cp.forEach(p=>d.addPage(p));
+  bytes=await d.save();sourceFile=null;
+  await openPdfBlob(new Blob([bytes],{type:'application/pdf'}));
+  await render();say('PDFs merged.');
+ }catch(err){console.error(err);alert('Merge failed. This operation may need more memory than the browser has available.');}
+ e.target.value='';
+};
 let pptx=null,pptCount=0;function initPpt(){pptx=new pptxgen();pptx.layout='LAYOUT_WIDE';pptx.author='PRO PDF Studio';pptx.subject='Presentation';pptx.title='My presentation';pptx.theme={headFontFace:'Aptos Display',bodyFontFace:'Aptos',lang:'en-US'};pptCount=0;}function addPptSlide(){if(!pptx)initPpt();let s=pptx.addSlide();s.background={color:'FFFFFF'};let title=$('pptTitle').value||('Slide '+(pptCount+1)),body=$('pptBody').value;s.addText(title,{x:.65,y:.45,w:12,h:.75,fontFace:'Aptos Display',fontSize:28,bold:true,color:'17365F'});if(body)s.addText(body,{x:.8,y:1.55,w:11.5,h:5,fontFace:'Aptos',fontSize:19,color:'26384F',breakLine:false,fit:'shrink'});pptCount++;$('pptInfo').textContent=pptCount+' slides';say('PowerPoint slide added.');} $('pptAdd').onclick=addPptSlide;$('pptDownload').onclick=async()=>{if(!pptx)initPpt();if(!pptCount)addPptSlide();try{await pptx.writeFile({fileName:'presentation.pptx'});say('PowerPoint downloaded.');}catch(e){console.error(e);alert('Could not create the PPTX file.');}};
 $('download').onclick=async()=>{
- if(!pdf||!bytes)return alert('Open a PDF first.');
+ if(!pdf||(!bytes&&!sourceFile))return alert('Open a PDF first.');
  // Ask for the output filename at the final download step.
  let chosen=prompt('Enter a name for your downloaded PDF:', 'edited-document');
  if(chosen===null)return;
@@ -200,7 +317,7 @@ $('download').onclick=async()=>{
  if(!chosen)chosen='edited-document';
  try{
   say('Preparing final PDF…');
-  let d=await PDFDocument.load(bytes);
+  let d=await PDFDocument.load(await ensureBytes());
   let normal=await d.embedFont(StandardFonts.Helvetica),bold=await d.embedFont(StandardFonts.HelveticaBold),times=await d.embedFont(StandardFonts.TimesRoman),courier=await d.embedFont(StandardFonts.Courier);
   for(let i=0;i<d.getPageCount();i++){
    let p=d.getPage(i),{width,height}=p.getSize();
