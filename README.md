@@ -1,4 +1,4 @@
- [Uploading PRO_PDF_Studio_Low_Memory_V3.html…]()
+ [Uploading PRO_PDF_Studio_Low_Memory_V4_Logo_Fix.html…]()
  [Uploading PRO_PDF_Studio_Text_All_Pages.html…]()
  [PRO_PDF_Studio_Logo_Fully_Fixed.html](https://github.com/user-attachments/files/36858844/PRO_PDF_Studio_Logo_Fully_Fixed.html)
 <!doctype html>
@@ -13,7 +13,7 @@
 <section class="panel"><h3>🖼 Images / signature</h3><label class="pick light" for="image" style="display:block;text-align:center">Insert image</label><input id="image" type="file" accept="image/png,image/jpeg"><p class="muted">Drag an object to move it. Drag its blue corner to resize.</p></section>
 <section class="panel"><h3>🏷️ Logo placement</h3>
 <label class="pick light" for="logoFile" style="display:block;text-align:center">Select logo photo</label>
-<input id="logoFile" type="file" accept="image/png,image/jpeg">
+<input id="logoFile" type="file" accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp">
 <p class="muted" id="logoInfo">1. Select a PNG/JPG. 2. Add it to page 1. 3. Move and resize it. 4. Copy its placement to all pages.</p>
 <div class="grid"><div><label>Logo width % (starting size)</label><input id="logoWidth" type="number" min="3" max="40" value="16"></div>
 <div><label>Margin %</label><input id="logoMargin" type="number" min="0" max="20" value="4"></div></div>
@@ -132,36 +132,74 @@ document.addEventListener('pointermove',e=>{if(!drag)return;let d=drag,dx=(e.cli
 function add(o){if(!pdf)return alert('Open a PDF first.');snap();let v={id:uid(),x:.25,y:.25,w:.35,h:.15,...o};list().push(v);selected={id:v.id,page};render();}
 $('image').onchange=async e=>{let f=e.target.files[0];if(!f)return;if(!['image/png','image/jpeg'].includes(f.type)){alert('Use PNG or JPG images.');return;}let data=await new Promise((res,rej)=>{let r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)}),im=new Image();im.onload=()=>{let w=.38;add({type:'image',data,w,h:Math.min(.65,w*im.height/im.width)});say('Image added. Drag to move and use the corner handle to resize.');};im.src=data;e.target.value='';};
 let logoData=null,logoImageAspect=1;
-$('logoFile').onchange=async e=>{
- const f=e.target.files[0];if(!f)return;
- if(!['image/png','image/jpeg'].includes(f.type)){alert('Use PNG or JPG images.');e.target.value='';return;}
+$('logoFile').addEventListener('change',async e=>{
+ const input=e.currentTarget;
+ const f=input.files && input.files[0];
+ if(!f)return;
+ const fileName=f.name||'logo image';
+ const ext=(fileName.split('.').pop()||'').toLowerCase();
+ const supported=['image/png','image/jpeg','image/webp'].includes((f.type||'').toLowerCase()) ||
+                 ['png','jpg','jpeg','webp'].includes(ext);
+ if(!supported){
+  alert('Please choose a PNG, JPG, JPEG, or WEBP logo image.');
+  input.value='';
+  return;
+ }
+ $('logoInfo').textContent='Loading logo…';
+ say('Loading logo image…');
  try{
-  const originalData=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)});
+  // Read the selected file once, then decode it before releasing the file input.
+  const originalData=await new Promise((resolve,reject)=>{
+   const reader=new FileReader();
+   reader.onload=()=>resolve(reader.result);
+   reader.onerror=()=>reject(reader.error||new Error('File read failed'));
+   reader.readAsDataURL(f);
+  });
   const im=new Image();
-  im.onload=async()=>{
-   try{
-    logoImageAspect=im.width/im.height;
-    const scale=Math.min(1,1400/Math.max(im.width,im.height));
-    const canvas=document.createElement('canvas');
-    canvas.width=Math.max(1,Math.round(im.width*scale));canvas.height=Math.max(1,Math.round(im.height*scale));
-    const ctx=canvas.getContext('2d');
-    if(!ctx)throw new Error('Canvas unavailable');
-    ctx.drawImage(im,0,0,canvas.width,canvas.height);
-    const mime=f.type==='image/png'?'image/png':'image/jpeg';
-    const blob=await new Promise(resolve=>canvas.toBlob(resolve,mime,mime==='image/jpeg'?.86:undefined));
-    if(!blob)throw new Error('Could not optimize logo');
-    logoData=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(blob)});
-    canvas.width=1;canvas.height=1;
-    $('logoInfo').textContent='Selected and optimized: '+f.name+'. Add it to page 1, then position and resize it.';
-    say('Logo optimized and selected.');
-   }catch(err){console.error(err);logoData=originalData;$('logoInfo').textContent='Selected: '+f.name+' (original size).';say('Logo selected; optimization unavailable.');}
-   im.src='';
-  };
-  im.onerror=()=>{logoData=null;alert('This image could not be loaded. Try another PNG or JPG.');};
-  im.src=originalData;
- }catch(err){console.error(err);alert('Could not read the selected image.');}
- e.target.value='';
-};
+  await new Promise((resolve,reject)=>{
+   im.onload=resolve;
+   im.onerror=()=>reject(new Error('Browser could not decode this image'));
+   im.src=originalData;
+  });
+  if(!im.naturalWidth||!im.naturalHeight)throw new Error('Image has invalid dimensions');
+  logoImageAspect=im.naturalWidth/im.naturalHeight;
+
+  // Downsample only very large logos; preserve transparency for PNG/WEBP.
+  const maxDim=1600;
+  const scale=Math.min(1,maxDim/Math.max(im.naturalWidth,im.naturalHeight));
+  let finalData=originalData;
+  if(scale<1){
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(im.naturalWidth*scale));
+   canvas.height=Math.max(1,Math.round(im.naturalHeight*scale));
+   const ctx=canvas.getContext('2d');
+   if(!ctx)throw new Error('Could not create image canvas');
+   ctx.drawImage(im,0,0,canvas.width,canvas.height);
+   const outputType=(f.type==='image/png'||f.type==='image/webp')?f.type:'image/jpeg';
+   const blob=await new Promise((resolve,reject)=>{
+    canvas.toBlob(b=>b?resolve(b):reject(new Error('Image compression failed')),outputType,0.9);
+   });
+   finalData=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(reader.error||new Error('Optimized image read failed'));
+    reader.readAsDataURL(blob);
+   });
+   canvas.width=1;canvas.height=1;
+  }
+  logoData=finalData;
+  $('logoInfo').textContent='Logo ready: '+fileName+'. Click “Add / reset logo on page 1”.';
+  say('Logo selected and ready.');
+  im.src='';
+ }catch(err){
+  console.error('Logo selection error:',err);
+  logoData=null;
+  $('logoInfo').textContent='Could not load logo. Choose a JPG or PNG image and try again.';
+  alert('Could not load this logo. Try opening the JPG/PNG in Photos and saving it again.');
+ }finally{
+  input.value='';
+ }
+});
 async function logoBoxForPage(n,source){
  const pg=await pdf.getPage(n),vp=pg.getViewport({scale:1});
  const pageAspect=vp.width/vp.height;
