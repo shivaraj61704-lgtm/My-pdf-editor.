@@ -1,6 +1,4 @@
- [Uploading PRO_PDF_Studio_Low_Memory_V4_Logo_Fix.html…]()
- [Uploading PRO_PDF_Studio_Text_All_Pages.html…]()
- [PRO_PDF_Studio_Logo_Fully_Fixed.html](https://github.com/user-attachments/files/36858844/PRO_PDF_Studio_Logo_Fully_Fixed.html)
+ [Uploading PRO_PDF_Studio_with_removal_tools.html…]()
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PRO PDF Studio</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script><script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
@@ -30,7 +28,12 @@
 <button id="applyTextAll" class="light" style="width:100%;margin-top:7px">Copy page 1 text placement to all pages</button>
 <p class="muted" id="textInfo">Add text on page 1, move and resize it, then copy the same text and styling to every page. Background colour is optional.</p>
 </section>
-<section class="panel"><h3>💧 Advanced watermark</h3><label>Watermark text</label><input id="wmText" value="MR MATHCOOL"><div class="grid"><div><label>Font size</label><input id="wmSize" type="number" value="58"></div><div><label>Opacity %</label><input id="wmOpacity" type="number" value="22" min="1" max="100"></div><div><label>Rotation °</label><input id="wmRotate" type="number" value="-35"></div><div><label>Colour</label><input id="wmColor" type="color" value="#1769e0"></div></div><label>Pattern</label><select id="wmPattern"><option value="single">Single large watermark</option><option value="repeat">Repeated diagonal pattern</option></select><label>Apply to</label><select id="wmScope"><option value="all">All pages</option><option value="current">Current page</option></select><button id="watermark" style="width:100%;margin-top:8px">Apply watermark</button></section>
+<section class="panel"><h3>💧 Advanced watermark</h3><label>Watermark text</label><input id="wmText" value="MR MATHCOOL"><div class="grid"><div><label>Font size</label><input id="wmSize" type="number" value="58"></div><div><label>Opacity %</label><input id="wmOpacity" type="number" value="22" min="1" max="100"></div><div><label>Rotation °</label><input id="wmRotate" type="number" value="-35"></div><div><label>Colour</label><input id="wmColor" type="color" value="#1769e0"></div></div><label>Pattern</label><select id="wmPattern"><option value="single">Single large watermark</option><option value="repeat">Repeated diagonal pattern</option></select><label>Apply to</label><select id="wmScope"><option value="all">All pages</option><option value="current">Current page</option></select><button id="watermark" style="width:100%;margin-top:8px">Apply watermark</button>
+<div class="row" style="margin-top:7px"><button class="light" id="removeWatermarks">Remove added watermarks</button><button class="light" id="removeTextObjects">Remove added text</button></div>
+<label>Removal scope</label><select id="removeScope"><option value="current">Current page</option><option value="all">All pages</option></select>
+<p class="muted">These buttons remove watermarks/text added inside this editor. For text or watermarks already embedded in the original PDF, use the cover-area tool below. It visually hides the selected area; it does not erase the original PDF data.</p>
+<button class="light" id="addCover" style="width:100%;margin-top:5px">＋ Add cover area (hide existing text/watermark)</button>
+</section>
 <section class="panel"><h3>🎯 Selected object</h3><div class="grid"><div><label>Width %</label><input id="objW" type="number" value="35"></div><div><label>Height %</label><input id="objH" type="number" value="15"></div></div><button class="light" id="applySize" style="width:100%">Apply size</button><div class="row" style="margin-top:6px"><button class="light" id="front">Bring forward</button><button class="light" id="back">Send backward</button></div><button class="red" id="deleteObj" style="width:100%;margin-top:6px">Delete selected object</button></section>
 <section class="panel"><h3>📊 PowerPoint creator</h3><p class="muted">Create a new editable PPTX presentation. This creates slides from your entries; it does not import and edit every object in an existing PPTX.</p><label>Slide title</label><input id="pptTitle" value="My presentation"><label>Slide body</label><textarea id="pptBody" rows="3" placeholder="Slide text"></textarea><button id="pptAdd" class="light" style="width:100%;margin-top:6px">＋ Add slide</button><button id="pptDownload" style="width:100%;margin-top:6px">Download PPTX</button><p class="muted" id="pptInfo">0 slides</p></section><section class="panel"><h3>↶ History</h3><div class="row"><button class="light" id="undo">Undo</button><button class="light" id="redo">Redo</button></div></section>
 </aside><main><div class="toolbar"><button class="light" id="prev">← Prev</button><span id="pageLabel" class="muted">Page 0 / 0</span><button class="light" id="next">Next →</button><button class="light" id="zoomOut">−</button><span id="zoomLabel" class="muted">100%</span><button class="light" id="zoomIn">＋</button><span class="spacer"></span><button id="download">⬇ Download edited PDF</button></div><div id="stage"><div class="empty"><h2>Welcome to PRO PDF STUDIO</h2><p>Open a PDF to add text, images, signatures and watermarks, manage pages, then download your edited document. Only the selected page is rendered at a time to reduce memory use.</p><label class="pick" for="pdfFile" style="display:inline-block">Choose PDF</label></div></div><div id="status">Ready. Files are processed in your browser.</div></main></div>
@@ -115,7 +118,8 @@ async function render(){
   if(pdf){try{pdf.cleanup();}catch(_){}}
  }
 }
-function draw(n,layer,vp){layer.innerHTML='';(objects['p'+n]||[]).forEach(o=>{let el=document.createElement('div');el.className='obj'+(selected&&selected.id===o.id&&selected.page===n?' selected':'');Object.assign(el.style,{left:o.x*vp.width+'px',top:o.y*vp.height+'px',width:o.w*vp.width+'px',height:o.h*vp.height+'px'});if(o.type==='image'){let im=document.createElement('img');im.src=o.data;el.append(im);}else{let t=document.createElement('div');t.className='txt';t.textContent=o.text;Object.assign(t.style,{color:o.color,fontSize:o.size*zoom+'px',fontFamily:o.font||'Arial',fontWeight:o.bold?'bold':'normal',opacity:o.opacity??1,transform:`rotate(${o.rotation||0}deg)`,background:o.bgEnabled?(o.bgColor||'#fff2a8'):'transparent',padding:o.bgEnabled?'3px':'0',boxSizing:'border-box'});el.append(t);}if(selected&&selected.id===o.id&&selected.page===n){let h=document.createElement('div');h.className='handle';el.append(h);}el.onpointerdown=e=>startDrag(e,o,n,el);layer.append(el);});}
+function draw(n,layer,vp){layer.innerHTML='';(objects['p'+n]||[]).forEach(o=>{let el=document.createElement('div');el.className='obj'+(selected&&selected.id===o.id&&selected.page===n?' selected':'');Object.assign(el.style,{left:o.x*vp.width+'px',top:o.y*vp.height+'px',width:o.w*vp.width+'px',height:o.h*vp.height+'px'});if(o.type==='cover'){Object.assign(el.style,{background:o.coverColor||'#ffffff',border:'1px dashed #d64759'});}
+else if(o.type==='image'){let im=document.createElement('img');im.src=o.data;el.append(im);}else{let t=document.createElement('div');t.className='txt';t.textContent=o.text;Object.assign(t.style,{color:o.color,fontSize:o.size*zoom+'px',fontFamily:o.font||'Arial',fontWeight:o.bold?'bold':'normal',opacity:o.opacity??1,transform:`rotate(${o.rotation||0}deg)`,background:o.bgEnabled?(o.bgColor||'#fff2a8'):'transparent',padding:o.bgEnabled?'3px':'0',boxSizing:'border-box'});el.append(t);}if(selected&&selected.id===o.id&&selected.page===n){let h=document.createElement('div');h.className='handle';el.append(h);}el.onpointerdown=e=>startDrag(e,o,n,el);layer.append(el);});}
 function startDrag(e,o,n,el){e.preventDefault();e.stopPropagation();selected={id:o.id,page:n};let r=el.closest('.page').getBoundingClientRect();drag={o,n,x:o.x,y:o.y,w:o.w,h:o.h,sx:e.clientX,sy:e.clientY,pw:r.width,ph:r.height,resize:e.target.classList.contains('handle'),moved:false,before:cloneObjects()};draw(n,el.closest('.overlay'),{width:el.closest('.page').clientWidth,height:el.closest('.page').clientHeight});}
 document.addEventListener('pointermove',e=>{if(!drag)return;let d=drag,dx=(e.clientX-d.sx)/d.pw,dy=(e.clientY-d.sy)/d.ph;if(Math.abs(dx)+Math.abs(dy)>.001)d.moved=true;if(d.resize){
  if(d.o.isLogo&&d.o.imageAspect){
@@ -294,6 +298,26 @@ $('applyTextAll').onclick=async()=>{
  say('Page 1 text placement copied to all '+pdf.numPages+' pages.');
 };
 $('watermark').onclick=()=>{if(!pdf)return alert('Open a PDF first.');let text=$('wmText').value.trim();if(!text)return alert('Enter watermark text.');snap();let pages=$('wmScope').value==='all'?Array.from({length:pdf.numPages},(_,i)=>i+1):[page],size=Math.max(8,+$('wmSize').value||58),opacity=Math.max(.01,Math.min(1,(+$('wmOpacity').value||22)/100)),rotation=+$('wmRotate').value||-35,color=$('wmColor').value;pages.forEach(n=>{let a=objects['p'+n]||(objects['p'+n]=[]),positions=$('wmPattern').value==='repeat'?Array.from({length:8},(_,i)=>({x:.04+(i%2)*.49,y:.04+Math.floor(i/2)*.24,w:.46,h:.12})):[{x:.12,y:.42,w:.76,h:.16}];positions.forEach(pos=>a.push({id:uid(),type:'text',text,size,color,opacity,rotation,bold:true,isWatermark:true,...pos}));});render();say('Watermark applied to '+pages.length+' page(s).');};
+// Remove only objects created by this editor; original PDF content is not altered here.
+function removeEditorObjects(kind){
+ if(!pdf)return alert('Open a PDF first.');
+ const scope=$('removeScope').value;
+ const pages=scope==='all'?Array.from({length:pdf.numPages},(_,i)=>i+1):[page];
+ const predicate=kind==='watermark'?o=>o.isWatermark: o=>o.type==='text'&&!o.isWatermark;
+ const count=pages.reduce((n,p)=>n+(objects['p'+p]||[]).filter(predicate).length,0);
+ if(!count)return alert(kind==='watermark'?'No editor-added watermarks found in the selected scope.':'No editor-added text found in the selected scope.');
+ snap();
+ pages.forEach(p=>{objects['p'+p]=(objects['p'+p]||[]).filter(o=>!predicate(o));});
+ selected=null;render();
+ say('Removed '+count+' editor-added '+(kind==='watermark'?'watermark(s).':'text object(s).'));
+}
+$('removeWatermarks').onclick=()=>removeEditorObjects('watermark');
+$('removeTextObjects').onclick=()=>removeEditorObjects('text');
+$('addCover').onclick=()=>{
+ if(!pdf)return alert('Open a PDF first.');
+ add({type:'cover',coverColor:'#ffffff',x:.2,y:.35,w:.4,h:.12});
+ say('Cover area added. Drag it over existing text or a watermark, then resize it with the blue corner. This visually covers content; it does not securely erase underlying PDF data.');
+};
 $('deleteObj').onclick=()=>{if(!selected)return alert('Select an object first.');snap();objects['p'+selected.page]=(objects['p'+selected.page]||[]).filter(o=>o.id!==selected.id);selected=null;render();};$('applySize').onclick=()=>{let o=active();if(!o)return alert('Select an object.');snap();o.w=Math.max(.01,Math.min(1-o.x,(+$('objW').value||35)/100));o.h=Math.max(.01,Math.min(1-o.y,(+$('objH').value||15)/100));render();};function layer(d){if(!selected)return;let a=objects['p'+selected.page],i=a.findIndex(o=>o.id===selected.id),j=i+d;if(j<0||j>=a.length)return;snap();[a[i],a[j]]=[a[j],a[i]];render();}$('front').onclick=()=>layer(1);$('back').onclick=()=>layer(-1);
 document.addEventListener('keydown',e=>{if((e.key==='Delete'||e.key==='Backspace')&&selected&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName))$('deleteObj').click();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z')$('undo').click();if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y')$('redo').click();});$('undo').onclick=()=>{if(!undoStack.length)return;redoStack.push(cloneObjects());restore(undoStack.pop());say('Undo.');};$('redo').onclick=()=>{if(!redoStack.length)return;undoStack.push(cloneObjects());restore(redoStack.pop());say('Redo.');};
 $('prev').onclick=()=>{if(pdf&&page>1){page--;render();}};$('next').onclick=()=>{if(pdf&&page<pdf.numPages){page++;render();}};$('zoomIn').onclick=()=>{if(pdf){zoom=Math.min(1.5,zoom+.1);render();}};$('zoomOut').onclick=()=>{if(pdf){zoom=Math.max(.4,zoom-.1);render();}};function thumbs(){
@@ -361,7 +385,9 @@ $('download').onclick=async()=>{
    let p=d.getPage(i),{width,height}=p.getSize();
    for(let o of objects['p'+(i+1)]||[]){
     let x=o.x*width,y=height-(o.y+o.h)*height,w=o.w*width,h=o.h*height;
-    if(o.type==='text'){
+    if(o.type==='cover'){
+     p.drawRectangle({x,y,width:w,height:h,color:rgbHex(o.coverColor||'#ffffff'),borderColor:rgbHex('#d64759'),borderWidth:0.5});
+    }else if(o.type==='text'){
      let f=o.font==='TimesRoman'?times:o.font==='Courier'?courier:(o.bold?bold:normal),sz=o.size||24;
      if(o.bgEnabled)p.drawRectangle({x,y,width:w,height:h,color:rgbHex(o.bgColor||'#fff2a8'),opacity:1,rotate:degrees(o.rotation||0)});
      String(o.text).split(/\\r?\\n/).forEach((line,k)=>p.drawText(line,{x:x+(o.bgEnabled?4:0),y:y+h-sz*(k+1)-(o.bgEnabled?3:0),size:sz,font:f,color:rgbHex(o.color||'#17283e'),opacity:o.opacity??1,rotate:degrees(o.rotation||0)}));
